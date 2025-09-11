@@ -15,47 +15,62 @@ import {
 
 const ReportesPage = () => {
   const [ventas, setVentas] = useState([]);
+  const [pagos, setPagos] = useState([]);
   const [porDia, setPorDia] = useState([]);
   const [porMes, setPorMes] = useState([]);
   const [porAnio, setPorAnio] = useState([]);
+  const [totalIngresos, setTotalIngresos] = useState(0);
 
   useEffect(() => {
     const ventasGuardadas = JSON.parse(localStorage.getItem("ventas")) || [];
+    const pagosGuardados = JSON.parse(localStorage.getItem("pagosCorrientes")) || [];
+
     setVentas(ventasGuardadas);
+    setPagos(pagosGuardados);
 
-    // 🔹 Agrupado por día
-    const ventasDia = {};
-    ventasGuardadas.forEach((v) => {
-      const fecha = new Date(v.fecha).toLocaleDateString("es-AR");
-      ventasDia[fecha] = (ventasDia[fecha] || 0) + v.total;
+    // 🔹 Agrupar ingresos (ventas + pagos) por día
+    const ingresosDia = {};
+    [...ventasGuardadas, ...pagosGuardados].forEach((mov) => {
+      const fecha = new Date(mov.fecha).toLocaleDateString("es-AR");
+      ingresosDia[fecha] = (ingresosDia[fecha] || 0) + mov.total;
     });
-    setPorDia(Object.keys(ventasDia).map((d) => ({ fecha: d, total: ventasDia[d] })));
+    setPorDia(Object.keys(ingresosDia).map((d) => ({ fecha: d, total: ingresosDia[d] })));
 
-    // 🔹 Agrupado por mes
-    const ventasMes = {};
-    ventasGuardadas.forEach((v) => {
-      const f = new Date(v.fecha);
+    // 🔹 Agrupar por mes
+    const ingresosMes = {};
+    [...ventasGuardadas, ...pagosGuardados].forEach((mov) => {
+      const f = new Date(mov.fecha);
       const clave = `${f.getMonth() + 1}/${f.getFullYear()}`;
-      ventasMes[clave] = (ventasMes[clave] || 0) + v.total;
+      ingresosMes[clave] = (ingresosMes[clave] || 0) + mov.total;
     });
-    setPorMes(Object.keys(ventasMes).map((m) => ({ mes: m, total: ventasMes[m] })));
+    setPorMes(Object.keys(ingresosMes).map((m) => ({ mes: m, total: ingresosMes[m] })));
 
-    // 🔹 Agrupado por año
-    const ventasAnio = {};
-    ventasGuardadas.forEach((v) => {
-      const anio = new Date(v.fecha).getFullYear();
-      ventasAnio[anio] = (ventasAnio[anio] || 0) + v.total;
+    // 🔹 Agrupar por año
+    const ingresosAnio = {};
+    [...ventasGuardadas, ...pagosGuardados].forEach((mov) => {
+      const anio = new Date(mov.fecha).getFullYear();
+      ingresosAnio[anio] = (ingresosAnio[anio] || 0) + mov.total;
     });
-    setPorAnio(Object.keys(ventasAnio).map((a) => ({ anio: a, total: ventasAnio[a] })));
+    setPorAnio(Object.keys(ingresosAnio).map((a) => ({ anio: a, total: ingresosAnio[a] })));
+
+    // 🔹 Total general
+    const totalVentas = ventasGuardadas.reduce((acc, v) => acc + v.total, 0);
+    const totalPagos = pagosGuardados.reduce((acc, p) => acc + p.total, 0);
+    setTotalIngresos(totalVentas + totalPagos);
   }, []);
 
   return (
     <Container>
       <Card className="p-3 shadow">
         <h1>📊 Reportes</h1>
-        <p>Aquí se muestran las ganancias diarias, mensuales y anuales.</p>
+        <p>
+          Aquí se muestran las ganancias diarias, mensuales y anuales, incluyendo ventas 💰 y
+          pagos de clientes de cuenta corriente 🧾.
+        </p>
 
-        <h3>Ventas por Día</h3>
+        <h2 className="text-success">💵 Total Ingresos: ${totalIngresos.toLocaleString("es-AR")}</h2>
+
+        <h3>Ingresos por Día</h3>
         <ResponsiveContainer width="100%" height={300}>
           <LineChart data={porDia}>
             <CartesianGrid strokeDasharray="3 3" />
@@ -67,7 +82,7 @@ const ReportesPage = () => {
           </LineChart>
         </ResponsiveContainer>
 
-        <h3 className="mt-4">Ventas por Mes</h3>
+        <h3 className="mt-4">Ingresos por Mes</h3>
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={porMes}>
             <CartesianGrid strokeDasharray="3 3" />
@@ -79,7 +94,7 @@ const ReportesPage = () => {
           </BarChart>
         </ResponsiveContainer>
 
-        <h3 className="mt-4">Ventas por Año</h3>
+        <h3 className="mt-4">Ingresos por Año</h3>
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={porAnio}>
             <CartesianGrid strokeDasharray="3 3" />

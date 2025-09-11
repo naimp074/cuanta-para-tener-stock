@@ -6,6 +6,7 @@ import ReportesPage from "./features/reportes/ReportesPage";
 import { useAuth } from "./context/AuthContext";
 import Navbar from "./components/Navbar";
 import Container from "react-bootstrap/Container";
+import CuentaCorriente from "./cuenta-corriente/Cuenta-corriente";
 
 function App() {
   const { usuario } = useAuth();
@@ -22,6 +23,7 @@ function App() {
           <Route path="/" element={<Navigate to="/stock" />} />
           <Route path="/stock" element={<StockPage />} />
           <Route path="/ventas" element={<VentasPage />} />
+          <Route path="/cuentacorriente" element={<CuentaCorriente />} />
           <Route path="/reportes" element={<ReportesPage />} />
         </Routes>
       </Container>

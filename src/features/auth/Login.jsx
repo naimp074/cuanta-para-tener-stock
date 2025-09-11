@@ -8,14 +8,17 @@ const Login = () => {
   const [nombre, setNombre] = useState("");
   const [password, setPassword] = useState("");
 
-  // 🔹 Usuario admin definido
-  const ADMIN_USER = "admin";
-  const ADMIN_PASS = "1234";
+  // 🔹 Leer credenciales desde .env
+  const ADMIN_USER = import.meta.env.VITE_ADMIN_USER;
+  const ADMIN_PASS = import.meta.env.VITE_ADMIN_PASS;
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
     if (nombre === ADMIN_USER && password === ADMIN_PASS) {
+      // ✅ Guardar sesión en localStorage
+      localStorage.setItem("usuario", nombre);
+
       login(nombre);
       Swal.fire("✅ Bienvenido", "Has iniciado sesión como administrador", "success");
     } else {
@@ -60,4 +63,3 @@ const Login = () => {
 };
 
 export default Login;
-

@@ -9,15 +9,16 @@ const Navbar = () => {
     <BsNavbar bg="dark" variant="dark" expand="md" fixed="top" className="shadow">
       <Container fluid>
         {/* Logo */}
-        <BsNavbar.Brand as={Link} to="/" className="fw-bold text-info text-wrap">
+        <BsNavbar.Brand as={Link} to="/" className="fw-bold text-info text-truncate">
           📦 Mi POS
         </BsNavbar.Brand>
 
-        {/* Botón hamburguesa en mobile */}
+        {/* Botón hamburguesa */}
         <BsNavbar.Toggle aria-controls="navbarResponsive" />
+
         <BsNavbar.Collapse id="navbarResponsive">
           {/* Navegación */}
-          <Nav className="me-auto">
+          <Nav className="me-auto text-center">
             <Nav.Link as={Link} to="/stock" className="nav-link-custom">
               Stock
             </Nav.Link>
@@ -27,12 +28,15 @@ const Navbar = () => {
             <Nav.Link as={Link} to="/reportes" className="nav-link-custom">
               Reportes
             </Nav.Link>
+            <Nav.Link as={Link} to="/cuentacorriente" className="nav-link-custom">
+              Cuenta Corriente
+            </Nav.Link>
           </Nav>
 
           {/* Usuario y logout */}
-          <div className="d-flex flex-column flex-md-row align-items-md-center mt-3 mt-md-0">
+          <div className="d-flex flex-column flex-md-row align-items-center gap-2 mt-3 mt-md-0">
             {usuario && (
-              <Badge bg="secondary" pill className="me-md-3 mb-2 mb-md-0 text-wrap">
+              <Badge bg="secondary" pill className="px-2 py-2 text-truncate">
                 👤 {usuario.nombre}
               </Badge>
             )}
@@ -77,4 +81,3 @@ const Navbar = () => {
 };
 
 export default Navbar;
-

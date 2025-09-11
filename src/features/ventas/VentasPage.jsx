@@ -54,7 +54,7 @@ const VentasPage = () => {
     );
 
     const nuevaVenta = {
-      fecha: new Date().toISOString(), // se guarda con fecha exacta
+      fecha: new Date().toISOString(),
       total: totalVenta,
       items: carrito,
     };
@@ -143,70 +143,76 @@ const VentasPage = () => {
       <Card className="p-3 shadow">
         <h1>Ventas</h1>
 
-        <Table striped bordered hover>
-          <thead>
-            <tr>
-              <th>Producto</th>
-              <th>Stock</th>
-              <th>Precio Venta</th>
-              <th>Cantidad a vender</th>
-              <th>Acción</th>
-            </tr>
-          </thead>
-          <tbody>
-            {productos.map((prod, index) => (
-              <tr key={index}>
-                <td>{prod.nombre}</td>
-                <td>{prod.cantidad}</td>
-                <td>${prod.venta}</td>
-                <td>
-                  <Form.Control
-                    type="number"
-                    min="1"
-                    max={prod.cantidad}
-                    id={`cantidad-${index}`}
-                  />
-                </td>
-                <td>
-                  <Button
-                    variant="success"
-                    size="sm"
-                    onClick={() =>
-                      agregarAlCarrito(
-                        prod,
-                        parseInt(
-                          document.getElementById(`cantidad-${index}`).value
-                        )
-                      )
-                    }
-                  >
-                    Agregar
-                  </Button>
-                </td>
+        {/* 🔹 Tabla de productos ahora es responsive */}
+        <div className="table-responsive">
+          <Table striped bordered hover>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Stock</th>
+                <th>Precio Venta</th>
+                <th>Cantidad a vender</th>
+                <th>Acción</th>
               </tr>
-            ))}
-          </tbody>
-        </Table>
+            </thead>
+            <tbody>
+              {productos.map((prod, index) => (
+                <tr key={index}>
+                  <td>{prod.nombre}</td>
+                  <td>{prod.cantidad}</td>
+                  <td>${prod.venta}</td>
+                  <td>
+                    <Form.Control
+                      type="number"
+                      min="1"
+                      max={prod.cantidad}
+                      id={`cantidad-${index}`}
+                    />
+                  </td>
+                  <td>
+                    <Button
+                      variant="success"
+                      size="sm"
+                      onClick={() =>
+                        agregarAlCarrito(
+                          prod,
+                          parseInt(
+                            document.getElementById(`cantidad-${index}`).value
+                          )
+                        )
+                      }
+                    >
+                      Agregar
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </div>
 
         <h3>🛒 Carrito</h3>
-        <Table bordered>
-          <thead>
-            <tr>
-              <th>Producto</th>
-              <th>Cantidad</th>
-              <th>Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {carrito.map((item, index) => (
-              <tr key={index}>
-                <td>{item.nombre}</td>
-                <td>{item.cantidadVenta}</td>
-                <td>${item.cantidadVenta * item.venta}</td>
+        {/* 🔹 Tabla del carrito ahora también es responsive */}
+        <div className="table-responsive">
+          <Table bordered>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Total</th>
               </tr>
-            ))}
-          </tbody>
-        </Table>
+            </thead>
+            <tbody>
+              {carrito.map((item, index) => (
+                <tr key={index}>
+                  <td>{item.nombre}</td>
+                  <td>{item.cantidadVenta}</td>
+                  <td>${item.cantidadVenta * item.venta}</td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </div>
 
         <Button variant="primary" onClick={confirmarVenta}>
           Confirmar Venta y Generar Factura

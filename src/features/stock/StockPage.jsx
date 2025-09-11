@@ -12,10 +12,11 @@ const StockPage = () => {
     costo: "",
     venta: "",
     cantidad: "",
+    proveedor: "",
+    telefono: "",
     imagen: "",
   });
 
-  // 🔹 Cargar productos guardados al iniciar
   useEffect(() => {
     const productosGuardados = localStorage.getItem("productos");
     if (productosGuardados) {
@@ -28,14 +29,12 @@ const StockPage = () => {
     }
   }, []);
 
-  // 🔹 Guardar productos en localStorage cuando cambian
   useEffect(() => {
     if (productos.length > 0) {
       localStorage.setItem("productos", JSON.stringify(productos));
     }
   }, [productos]);
 
-  // Manejar inputs
   const handleChange = (e) => {
     setNuevoProducto({
       ...nuevoProducto,
@@ -43,7 +42,6 @@ const StockPage = () => {
     });
   };
 
-  // Guardar producto (nuevo o editado) con orden alfabético
   const handleGuardarProducto = (e) => {
     e.preventDefault();
 
@@ -59,17 +57,23 @@ const StockPage = () => {
       Swal.fire("✅ Guardado", "El producto fue agregado con éxito", "success");
     }
 
-    // Ordenar por nombre
     productosActualizados.sort((a, b) =>
       a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base" })
     );
 
     setProductos(productosActualizados);
-    setNuevoProducto({ nombre: "", costo: "", venta: "", cantidad: "", imagen: "" });
+    setNuevoProducto({
+      nombre: "",
+      costo: "",
+      venta: "",
+      cantidad: "",
+      proveedor: "",
+      telefono: "",
+      imagen: "",
+    });
     setMostrarFormulario(false);
   };
 
-  // Cargar Excel con orden alfabético
   const handleExcelUpload = (e) => {
     const file = e.target.files[0];
     const reader = new FileReader();
@@ -81,16 +85,17 @@ const StockPage = () => {
       const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
 
       const productosExcel = sheet.map((row) => ({
-        nombre: row.Nombre || "",
+        nombre: row.Nombre || row.Producto || "",
         costo: row.Costo || "",
         venta: row.Venta || "",
         cantidad: row.Cantidad || "",
+        proveedor: row.Proveedor || "",
+        telefono: row.Telefono || "",
         imagen: row.Imagen || "",
       }));
 
       const productosActualizados = [...productos, ...productosExcel];
 
-      // Ordenar por nombre
       productosActualizados.sort((a, b) =>
         a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base" })
       );
@@ -102,7 +107,6 @@ const StockPage = () => {
     reader.readAsArrayBuffer(file);
   };
 
-  // 🔹 Confirmar eliminación
   const handleEliminar = (index) => {
     Swal.fire({
       title: "¿Estás seguro?",
@@ -122,7 +126,6 @@ const StockPage = () => {
     });
   };
 
-  // Editar producto
   const handleEditar = (index) => {
     setNuevoProducto(productos[index]);
     setEditIndex(index);
@@ -130,7 +133,7 @@ const StockPage = () => {
   };
 
   return (
-    <Container>
+    <Container fluid>
       <Card className="p-3 shadow">
         <h1>Gestión de Stock</h1>
 
@@ -163,7 +166,6 @@ const StockPage = () => {
                 name="costo"
                 value={nuevoProducto.costo}
                 onChange={handleChange}
-                required
               />
             </Form.Group>
             <Form.Group className="mb-2">
@@ -173,7 +175,6 @@ const StockPage = () => {
                 name="venta"
                 value={nuevoProducto.venta}
                 onChange={handleChange}
-                required
               />
             </Form.Group>
             <Form.Group className="mb-2">
@@ -183,7 +184,24 @@ const StockPage = () => {
                 name="cantidad"
                 value={nuevoProducto.cantidad}
                 onChange={handleChange}
-                required
+              />
+            </Form.Group>
+            <Form.Group className="mb-2">
+              <Form.Label>Proveedor</Form.Label>
+              <Form.Control
+                type="text"
+                name="proveedor"
+                value={nuevoProducto.proveedor}
+                onChange={handleChange}
+              />
+            </Form.Group>
+            <Form.Group className="mb-2">
+              <Form.Label>Teléfono</Form.Label>
+              <Form.Control
+                type="text"
+                name="telefono"
+                value={nuevoProducto.telefono}
+                onChange={handleChange}
               />
             </Form.Group>
             <Form.Group className="mb-2">
@@ -209,7 +227,15 @@ const StockPage = () => {
               onClick={() => {
                 setMostrarFormulario(false);
                 setEditIndex(null);
-                setNuevoProducto({ nombre: "", costo: "", venta: "", cantidad: "", imagen: "" });
+                setNuevoProducto({
+                  nombre: "",
+                  costo: "",
+                  venta: "",
+                  cantidad: "",
+                  proveedor: "",
+                  telefono: "",
+                  imagen: "",
+                });
               }}
             >
               Cancelar
@@ -222,52 +248,59 @@ const StockPage = () => {
           <Form.Control type="file" accept=".xlsx, .xls" onChange={handleExcelUpload} />
         </Form.Group>
 
-        <Table striped bordered hover>
-          <thead>
-            <tr>
-              <th>Imagen</th>
-              <th>Nombre</th>
-              <th>Precio Costo</th>
-              <th>Precio Venta</th>
-              <th>Cantidad</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {productos.map((prod, index) => (
-              <tr key={index}>
-                <td>
-                  {prod.imagen ? (
-                    <Image src={prod.imagen} thumbnail width={80} />
-                  ) : (
-                    "Sin imagen"
-                  )}
-                </td>
-                <td>{prod.nombre}</td>
-                <td>{prod.costo}</td>
-                <td>{prod.venta}</td>
-                <td>{prod.cantidad}</td>
-                <td>
-                  <Button
-                    variant="warning"
-                    size="sm"
-                    className="me-2"
-                    onClick={() => handleEditar(index)}
-                  >
-                    Editar
-                  </Button>
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    onClick={() => handleEliminar(index)}
-                  >
-                    Eliminar
-                  </Button>
-                </td>
+        {/* 🔹 Tabla responsive */}
+        <div className="table-responsive">
+          <Table striped bordered hover>
+            <thead>
+              <tr>
+                <th>Imagen</th>
+                <th>Nombre</th>
+                <th>Costo</th>
+                <th>Venta</th>
+                <th>Cantidad</th>
+                <th>Proveedor</th>
+                <th>Teléfono</th>
+                <th>Acciones</th>
               </tr>
-            ))}
-          </tbody>
-        </Table>
+            </thead>
+            <tbody>
+              {productos.map((prod, index) => (
+                <tr key={index}>
+                  <td>
+                    {prod.imagen ? (
+                      <Image src={prod.imagen} thumbnail width={80} />
+                    ) : (
+                      "Sin imagen"
+                    )}
+                  </td>
+                  <td>{prod.nombre}</td>
+                  <td>{prod.costo}</td>
+                  <td>{prod.venta}</td>
+                  <td>{prod.cantidad}</td>
+                  <td>{prod.proveedor}</td>
+                  <td>{prod.telefono}</td>
+                  <td>
+                    <Button
+                      variant="warning"
+                      size="sm"
+                      className="me-2"
+                      onClick={() => handleEditar(index)}
+                    >
+                      Editar
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      onClick={() => handleEliminar(index)}
+                    >
+                      Eliminar
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </div>
       </Card>
     </Container>
   );
